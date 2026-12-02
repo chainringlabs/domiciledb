@@ -47,7 +47,10 @@ export function readNodePins(root: string): NodePins {
 	}
 	return {
 		builder: firstMajor(dockerfile, /^FROM node:(\d+)[-@.\s]/m),
-		runtime: firstMajor(dockerfile, /distroless\/nodejs(\d+)-debian\d+/),
+		runtime: firstMajor(
+			dockerfile,
+			/^FROM ghcr\.io\/chainringlabs\/base\/nodejs(\d+)-debian\d+:aged@/m,
+		),
 		workflows,
 		typesNode: typesSpec ? firstMajor(typesSpec, /^\D*(\d+)/) : null,
 	};
@@ -60,7 +63,7 @@ export function lockstepProblems(pins: NodePins): string[] {
 		problems.push("Dockerfile: no `FROM node:<major>` builder stage found");
 	if (pins.runtime === null) {
 		problems.push(
-			"Dockerfile: no `distroless/nodejs<major>-debian<n>` runtime stage found",
+			"Dockerfile: no `base/nodejs<major>-debian<n>:aged` runtime stage found",
 		);
 	}
 	const expected = pins.builder;
