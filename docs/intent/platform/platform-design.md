@@ -218,9 +218,11 @@ into the runner's Docker is possible only for a single-platform build, which the
 multi-architecture build would have to smoke each platform from the registry instead. The smoke is this
 repository's own job (`Boot smoke`) and holds no registry or signing permission. Only after it
 passes does the `image` job run: a call of the organization's shared publish workflow
-(`chainringlabs/ci`, pinned by commit), which rebuilds from the layer cache the smoke job filled,
-pushes to GHCR, signs with cosign keyless, and attaches SPDX SBOM and build-provenance
-attestations. The signature names the shared workflow as signer and this repository as source. `ghcr-retention.yml` keeps `latest` plus five
+(`chainringlabs/ci`, pinned by commit), which rebuilds the image without the Actions build cache
+(any job on `main` can write to that cache, so a signed image is never built from it), pushes to
+GHCR, signs with cosign keyless, and attaches SPDX SBOM and build-provenance attestations. The
+published image is therefore a second build of the commit the smoke booted, from the same lockfile
+and digest-pinned base images, not the smoked image itself. The signature names the shared workflow as signer and this repository as source. `ghcr-retention.yml` keeps `latest` plus five
 tagged versions.
 
 The builder image, the distroless runtime image, and the CI `node-version` pins must all name the

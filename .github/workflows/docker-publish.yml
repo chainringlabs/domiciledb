@@ -15,7 +15,7 @@ jobs:
     name: Supply chain
     permissions:
       contents: read
-    uses: chainringlabs/ci/.github/workflows/supply-chain.yml@3c2db426aebd3b46eb6a871ce8f718e2c8a01c90 # v2.0.0
+    uses: chainringlabs/ci/.github/workflows/supply-chain.yml@ac626f5955a6f2d4ad7df999aa13580c92bb56d0 # v2.1.0
     with:
       node-version: "26"
     # By name: `inherit` would hand the called workflow every secret this
@@ -41,8 +41,9 @@ jobs:
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       # Build into the runner's Docker (single-platform image). Nothing is
-      # pushed from this job. The layers go to the Actions cache, which the
-      # publish job's build of the same commit then reuses.
+      # pushed from this job. The layers go to the Actions cache for later
+      # smoke runs only: the publish job builds without the cache, from the
+      # same commit, lockfile and pinned base images.
       - name: Build Docker image
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
@@ -97,4 +98,4 @@ jobs:
       id-token: write
       attestations: write
       artifact-metadata: write
-    uses: chainringlabs/ci/.github/workflows/docker-publish.yml@3c2db426aebd3b46eb6a871ce8f718e2c8a01c90 # v2.0.0
+    uses: chainringlabs/ci/.github/workflows/docker-publish.yml@ac626f5955a6f2d4ad7df999aa13580c92bb56d0 # v2.1.0
