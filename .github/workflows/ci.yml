@@ -20,12 +20,22 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # actionlint and zizmor over this repository's workflows.
+  workflows:
+    name: Lint
+    if: ${{ github.event_name != 'schedule' }}
+    permissions:
+      contents: read
+    uses: chainringlabs/ci/.github/workflows/workflow-lint.yml@3c2db426aebd3b46eb6a871ce8f718e2c8a01c90 # v2.0.0
+
   app:
     name: App (Next.js / TypeScript)
     if: ${{ github.event_name != 'schedule' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -69,6 +79,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -92,7 +104,7 @@ jobs:
 
       - name: Wait for RustFS S3 endpoint
         run: |
-          for i in $(seq 1 30); do
+          for _ in $(seq 1 30); do
             if curl -s -o /dev/null http://127.0.0.1:9000/; then
               sleep 2 && exit 0
             fi
@@ -119,7 +131,10 @@ jobs:
     name: Supply chain
     permissions:
       contents: read
-    uses: chainringlabs/ci/.github/workflows/supply-chain.yml@8257523ec32ecf78bb71af30090b87d5220ebe84 # v1.4.1
+    uses: chainringlabs/ci/.github/workflows/supply-chain.yml@3c2db426aebd3b46eb6a871ce8f718e2c8a01c90 # v2.0.0
     with:
       node-version: "26"
-    secrets: inherit
+    # By name: `inherit` would hand the called workflow every secret this
+    # repository can see.
+    secrets:
+      SOCKET_SECURITY_API_KEY: ${{ secrets.SOCKET_SECURITY_API_KEY }}
