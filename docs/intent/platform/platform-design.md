@@ -191,8 +191,11 @@ capture through the native picker, which is the only camera path.
 prebuilt binaries). The Dockerfile copies it in before `npm ci`.
 
 `Dockerfile`: `node:26-trixie-slim` builder (`npm ci`, `next build --webpack`, standalone output)
-and `gcr.io/distroless/nodejs26-debian13` runtime on the same Debian release so native addons
-(better-sqlite3, sharp/libvips) link; both digest-pinned. The runtime copies `.next/standalone`,
+and `ghcr.io/chainringlabs/base/nodejs26-debian13:aged` runtime on the same Debian release so native
+addons (better-sqlite3, sharp/libvips) link; both digest-pinned. The runtime is Google's distroless
+Node image (`gcr.io/distroless/nodejs26-debian13`) taken from `chainringlabs/base-images`, which
+signature-verifies and records the upstream image daily and points `aged` at the record from three
+days earlier, because `gcr.io` gives Renovate no release date to apply the seven-day age to. The runtime copies `.next/standalone`,
 `.next/static`, `public`, the full `sharp` and `@img` trees (the standalone tracer misses libvips
 `.so` files), and `drizzle/`; pre-creates `/data` for uid 65532; `USER 65532:65532`; `VOLUME
 /data`; `HEALTHCHECK` on `/api/health`. `.dockerignore` keeps `.git`, data, env files, tests,
@@ -232,7 +235,9 @@ manager is a convenience, not the guarantee, for two reasons recorded in the dec
 `node-version` datasource treats a new Node major as unstable until the first LTS-flagged release
 ships, while the docker and github-releases lookups for the other two pins flip on the schedule
 date, so a grouped major PR can open with the runtime left behind; and a name bump leaves the
-`@sha256` digest pointing at the old major until a later digest-only PR.
+`@sha256` digest pointing at the old major until a later digest-only PR. A third condition comes
+with the delayed copy: `base-images` publishes one image per Node major, so the image a major bump
+names does not exist until that major is added there and has aged three days.
 
 `package.json` `overrides` exist for transitive dependencies whose dependents still allow a
 vulnerable version. Each override is either a caret range that starts at the first fixed release, so

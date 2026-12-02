@@ -4,9 +4,9 @@
 	"customManagers": [
 		{
 			"customType": "regex",
-			"description": "Track the distroless runtime's Node major (encoded in the image name) as a Node version so Renovate can bump it; without this it only ever updates the digest, which silently desyncs it from the builder's node:<major> and breaks native-module ABI (better-sqlite3) at runtime.",
+			"description": "Track the distroless runtime's Node major (encoded in the name of the aged copy, ghcr.io/chainringlabs/base/nodejs<major>-debian<n>) as a Node version so Renovate can bump it; without this it only ever updates the digest, which silently desyncs it from the builder's node:<major> and breaks native-module ABI (better-sqlite3) at runtime. The image for a new major exists only once chainringlabs/base-images tracks it.",
 			"managerFilePatterns": ["/(^|/)Dockerfile$/"],
-			"matchStrings": ["distroless/nodejs(?<currentValue>\\d+)-debian\\d+"],
+			"matchStrings": ["base/nodejs(?<currentValue>\\d+)-debian\\d+"],
 			"depNameTemplate": "node",
 			"datasourceTemplate": "node-version",
 			"versioningTemplate": "node"
