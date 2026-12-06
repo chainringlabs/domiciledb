@@ -192,7 +192,7 @@ function.
 - Downstream and cross-segment: `docs/intent/keep-current/keep-current-design.md` (valuation
   history), `docs/intent/coverage/coverage-design.md` (threshold crossing, dec-page apply),
   `docs/intent/platform/platform-design.md` (media store, serving, schema).
-- Operator configuration: `OPENROUTER_*`, `AI_MAX_CALLS_PER_HOUR`, `AI_FAKE`, `MAX_CATEGORIES`.
+- Operator configuration: `LLM_*`, `OPENROUTER_REFERER`, `AI_MAX_CALLS_PER_HOUR`, `AI_FAKE`, `MAX_CATEGORIES`.
 - Regression tests: `tests/unit/ai.test.ts` (VULN-003, VULN-013),
   `tests/unit/categories.security.test.ts` (VULN-019),
   `tests/unit/documents-action.security.test.ts` (VULN-015).

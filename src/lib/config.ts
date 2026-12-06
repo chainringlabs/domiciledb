@@ -18,18 +18,20 @@ const envSchema = z.object({
 	// the container sets DATA_DIR=/data explicitly.
 	DATA_DIR: z.string().min(1).optional(),
 
-	// AI Assist (OpenRouter). Blank key disables AI features.
+	// AI Assist: any OpenAI-compatible chat-completions endpoint. Blank key
+	// disables AI features; model and base URL fall back to DEFAULT_AI_* below.
+	LLM_API_KEY: z.string().optional().default(""),
+	LLM_MODEL: z.string().optional().default(""),
+	LLM_BASE_URL: z.string().optional().default(""),
+	// Legacy names for the three above, read only where the LLM_* one is blank.
 	OPENROUTER_API_KEY: z.string().optional().default(""),
-	OPENROUTER_MODEL: z.string().min(1).default("openai/gpt-4o"),
-	OPENROUTER_BASE_URL: z
-		.string()
-		.min(1)
-		.default("https://openrouter.ai/api/v1"),
+	OPENROUTER_MODEL: z.string().optional().default(""),
+	OPENROUTER_BASE_URL: z.string().optional().default(""),
 	// Site URL sent as HTTP-Referer so OpenRouter attributes usage to this app.
 	OPENROUTER_REFERER: z.string().optional().default(""),
 	// Ceiling on paid AI calls per hour across the whole process (spend guard).
 	AI_MAX_CALLS_PER_HOUR: z.coerce.number().int().min(0).default(60),
-	// Test-only: return canned AI responses instead of calling OpenRouter.
+	// Test-only: return canned AI responses instead of calling the provider.
 	AI_FAKE: z
 		.enum(["0", "1"])
 		.optional()
@@ -75,6 +77,23 @@ const envSchema = z.object({
 
 const parsed = envSchema.parse(process.env);
 
+const DEFAULT_AI_MODEL = "openai/gpt-4o";
+const DEFAULT_AI_BASE_URL = "https://openrouter.ai/api/v1";
+
+/** The first value that is not blank, or "" when every one is. */
+function firstSet(...values: string[]): string {
+	return values.find((v) => v.trim().length > 0) ?? "";
+}
+
+// Each AI variable resolves on its own: LLM_* first, then its legacy name.
+// @spec PLATFORM-CONFIG-008
+const aiApiKey = firstSet(parsed.LLM_API_KEY, parsed.OPENROUTER_API_KEY);
+const aiModel =
+	firstSet(parsed.LLM_MODEL, parsed.OPENROUTER_MODEL) || DEFAULT_AI_MODEL;
+const aiBaseUrl =
+	firstSet(parsed.LLM_BASE_URL, parsed.OPENROUTER_BASE_URL) ||
+	DEFAULT_AI_BASE_URL;
+
 const dataDir = parsed.DATA_DIR
 	? path.resolve(parsed.DATA_DIR)
 	: path.join(process.cwd(), "data");
@@ -96,9 +115,9 @@ export const config = {
 	},
 
 	ai: {
-		apiKey: parsed.OPENROUTER_API_KEY,
-		model: parsed.OPENROUTER_MODEL,
-		baseUrl: parsed.OPENROUTER_BASE_URL,
+		apiKey: aiApiKey,
+		model: aiModel,
+		baseUrl: aiBaseUrl,
 		referer: parsed.OPENROUTER_REFERER,
 		/** App name reported to OpenRouter (X-OpenRouter-Title) for attribution. */
 		title: "DomicileDB",
@@ -106,7 +125,7 @@ export const config = {
 		/** Paid calls allowed per rolling hour; extra calls are refused unsent. */
 		maxCallsPerHour: parsed.AI_MAX_CALLS_PER_HOUR,
 		get enabled() {
-			return parsed.OPENROUTER_API_KEY.length > 0;
+			return aiApiKey.length > 0;
 		},
 	},
 

@@ -14,7 +14,7 @@ grounds the insurance model (Coverage B – Personal Property = $456,750).
 - Framework: Next.js 16 (App Router) + React 19
 - Database: SQLite via Drizzle ORM + better-sqlite3
 - UI: Tailwind CSS, mobile-first PWA (Serwist)
-- AI: OpenRouter (remote, opt-in per action, confirm-before-save)
+- AI: any OpenAI-compatible endpoint, OpenRouter by default (remote, opt-in per action, confirm-before-save)
 - PDF: @react-pdf/renderer
 - Backup: S3 / S3-compatible
 
@@ -116,12 +116,12 @@ grounds the insurance model (Coverage B – Personal Property = $456,750).
 ## Environment Variables
 
 `env.example` is the committed template and `docs/configuration.md` the full reference; both list
-every variable `src/lib/config.ts` reads. Groups: `DATA_DIR`; AI (`OPENROUTER_*`,
-`AI_MAX_CALLS_PER_HOUR`, test-only `AI_FAKE`); backup (`S3_*`, `BACKUP_CRON`); upload and media
+every variable `src/lib/config.ts` reads. Groups: `DATA_DIR`; AI (`LLM_*`, their legacy `OPENROUTER_*` names,
+`OPENROUTER_REFERER`, `AI_MAX_CALLS_PER_HOUR`, test-only `AI_FAKE`); backup (`S3_*`, `BACKUP_CRON`); upload and media
 limits (`UPLOAD_MAX_FILE_MB`, `UPLOAD_MAX_FILES_PER_REQUEST`, `MEDIA_MAX_TOTAL_MB`,
 `MEDIA_MAX_SERVE_MB`); export and packet (`EXPORT_MIN_INTERVAL_SECONDS`, `PROOF_PACKET_MAX_ITEMS`);
 `MAX_CATEGORIES`; coverage (`COVERAGE_WARN_PCT`, `REVALUATION_CADENCE_DAYS`). Blank
-`OPENROUTER_API_KEY` / `S3_BUCKET` cleanly disable AI / backup.
+`LLM_API_KEY` / `S3_BUCKET` cleanly disable AI / backup.
 
 ## Security
 

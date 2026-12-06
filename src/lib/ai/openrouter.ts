@@ -11,7 +11,8 @@ import {
 } from "./tasks";
 
 /**
- * Calls OpenRouter (OpenAI-compatible chat completions) for a vision task and
+ * Calls the configured OpenAI-compatible chat-completions endpoint (OpenRouter
+ * by default) for a vision task and
  * validates the JSON response against the task schema. In fake mode (AI_FAKE=1,
  * tests only) it returns deterministic canned data without any network call.
  */
@@ -38,7 +39,7 @@ const FAKE_RESPONSES: Record<AiTaskKey, unknown> = {
 
 // Process-wide spend guard. The AI actions are reachable by anyone who can
 // reach the app (there is no auth), and every call bills the operator's
-// OpenRouter balance — so the ceiling lives here, at the last point before the
+// provider balance — so the ceiling lives here, at the last point before the
 // paid request, rather than in any one caller.
 const paidCallLimiter = createRateLimiter(
 	config.ai.maxCallsPerHour,

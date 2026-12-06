@@ -34,8 +34,8 @@ export default defineConfig({
 			DATA_DIR: e2eDataDir,
 			NODE_ENV: "production",
 			// Enable AI Assist with a deterministic fake provider (no network calls).
-			OPENROUTER_API_KEY: "e2e-fake-key",
-			OPENROUTER_MODEL: "fake/model",
+			LLM_API_KEY: "e2e-fake-key",
+			LLM_MODEL: "fake/model",
 			AI_FAKE: "1",
 		},
 	},

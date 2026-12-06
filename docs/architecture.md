@@ -94,7 +94,7 @@ threshold. Output is framed as informational — "verify with your insurer", nev
 
 ## AI Assist (opt-in, confirm-before-save)
 
-Disabled entirely unless `OPENROUTER_API_KEY` is set. The trust model is enforced as a state
+Disabled entirely unless `LLM_API_KEY` is set. The trust model is enforced as a state
 machine: **preview** (a transparency manifest shows the model, the literal prompt, and that the
 resized photo will be sent) → user **confirms** → **execute** (the call is made and logged to
 `ai_interaction`) → editable **review** → explicit **apply**. AI output is never auto-saved;
