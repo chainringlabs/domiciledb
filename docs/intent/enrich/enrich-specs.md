@@ -67,7 +67,7 @@ Markers: `[x]` observed working in current code · `[ ]` specified, not yet impl
 
 ## AI assist for items
 
-- [x] **ENRICH-AI-001**: While `OPENROUTER_API_KEY` is empty, the item detail page shall not render the AI assist panel and the AI actions shall refuse with "AI is not configured."
+- [x] **ENRICH-AI-001**: While no AI API key is configured (PLATFORM-CONFIG-003), the item detail page shall not render the AI assist panel and the AI actions shall refuse with "AI is not configured."
 - [x] **ENRICH-AI-002**: The AI assist panel shall offer four item tasks: identify item, read serial plate, draft description, and suggest replacement cost.
 - [x] **ENRICH-AI-003**: When the user picks an AI task, the panel shall show a consent card naming the model, whether and how many photos will be sent (each resized to at most 1024 px), and the literal prompt text, and shall send nothing until the user clicks "Send to AI".
 - [x] **ENRICH-AI-004**: While an AI task needs a photo and the item has none, the panel shall disable "Send to AI" and say "This item has no photo to send."

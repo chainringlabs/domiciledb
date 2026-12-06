@@ -17,17 +17,23 @@ because they run outside the app's module alias.) Copy [`../env.example`](../env
 | ---------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `DATA_DIR` | `./data` (dev), `/data` (Docker) | Holds the SQLite db, `media/`, and `backup/`. Mount a volume here in the container; it must be writable by uid **65532** (the non-root container user). |
 
-## AI Assist (OpenRouter)
+## AI Assist
 
-Remote AI is **opt-in per action** and **off unless a key is set**.
+Remote AI is **opt-in per action** and **off unless a key is set**. The provider is any
+OpenAI-compatible chat-completions endpoint; the default is OpenRouter.
 
-| Variable                | Default                        | Notes                                                                                                                                                                |
-| ----------------------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `OPENROUTER_API_KEY`    | _(blank)_                      | Blank ⇒ all AI features hidden. Set to enable.                                                                                                                       |
-| `OPENROUTER_MODEL`      | `openai/gpt-4o`                | Any vision-capable model id available to your OpenRouter account.                                                                                                    |
-| `OPENROUTER_BASE_URL`   | `https://openrouter.ai/api/v1` | Override only to point at another OpenAI-compatible gateway.                                                                                                         |
-| `OPENROUTER_REFERER`    | _(blank)_                      | Your site URL, sent as `HTTP-Referer` so OpenRouter attributes usage to this app. Required to pair with `X-OpenRouter-Title: DomicileDB` for an OpenRouter app page. |
-| `AI_MAX_CALLS_PER_HOUR` | `60`                           | Spend guard: ceiling on paid provider calls per process over a rolling hour. Calls above it are refused before anything is sent.                                     |
+**Legacy names.** `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` and `OPENROUTER_BASE_URL` are still
+read. Each is used only when its `LLM_*` counterpart is unset or blank, one variable at a time,
+so `LLM_API_KEY` with a leftover `OPENROUTER_MODEL` uses both. New deployments should set only
+the `LLM_*` names.
+
+| Variable                | Default                        | Notes                                                                                                                                                                                                     |
+| ----------------------- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `LLM_API_KEY`           | _(blank)_                      | Blank ⇒ all AI features hidden. Set to enable.                                                                                                                                                            |
+| `LLM_MODEL`             | `openai/gpt-4o`                | Any vision-capable model id, as the provider names it.                                                                                                                                                    |
+| `LLM_BASE_URL`          | `https://openrouter.ai/api/v1` | Any OpenAI-compatible endpoint or gateway; the app posts to `<base>/chat/completions`.                                                                                                                    |
+| `OPENROUTER_REFERER`    | _(blank)_                      | Your site URL, sent as `HTTP-Referer` so OpenRouter attributes usage to this app. Required to pair with `X-OpenRouter-Title: DomicileDB` for an OpenRouter app page. Other providers ignore both headers. |
+| `AI_MAX_CALLS_PER_HOUR` | `60`                           | Spend guard: ceiling on paid provider calls per process over a rolling hour. Calls above it are refused before anything is sent.                                                                          |
 
 Privacy: AI requests leave your infrastructure. The user sees exactly what will be sent (model,
 literal prompt, the resized photo) and confirms before each call; results are reviewed and

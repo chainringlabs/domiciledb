@@ -23,7 +23,7 @@ test.
 
 ### EARS
 
-- docs/intent/platform/platform-specs.md (54 specs: 7 CONFIG, 6 BOOT, 7 DATA, 13 MEDIA, 9 PWA, 12 OPS)
+- docs/intent/platform/platform-specs.md (55 specs: 8 CONFIG, 6 BOOT, 7 DATA, 13 MEDIA, 9 PWA, 12 OPS)
 
 ### Tests
 
@@ -81,14 +81,14 @@ non-root, signed container built by a gated pipeline.
 
 | Category                | Spec IDs                              | Implemented | Deferred | Gaps |
 | ----------------------- | ------------------------------------- | ----------- | -------- | ---- |
-| Configuration           | PLATFORM-CONFIG-001 to 007            | 7           | 0        | 0    |
+| Configuration           | PLATFORM-CONFIG-001 to 008            | 8           | 0        | 0    |
 | Boot and persistence    | PLATFORM-BOOT-001 to 006              | 6           | 0        | 0    |
 | Schema conventions      | PLATFORM-DATA-001 to 007              | 7           | 0        | 0    |
 | Media store and serving | PLATFORM-MEDIA-001 to 013             | 11          | 0        | 2    |
 | Shell and PWA           | PLATFORM-PWA-001 to 010 (009 deleted) | 8           | 0        | 1    |
 | Container and CI        | PLATFORM-OPS-001 to 012               | 11          | 0        | 1    |
 
-**Summary:** 50 of 54 active specs implemented; 4 gaps (PLATFORM-MEDIA-012 original extension
+**Summary:** 51 of 55 active specs implemented; 4 gaps (PLATFORM-MEDIA-012 original extension
 from sniffed type, PLATFORM-MEDIA-013 one shared media-root guard, PLATFORM-PWA-008 safe-area
 header, PLATFORM-OPS-007 pinned CI inputs); 0 deferred. Fail-closed id parsing is now uniform
 across every action (PLATFORM-DATA-007, built with enrich's hardening change).
@@ -98,6 +98,8 @@ without a code anchor are documentation or policy specs (CONFIG-006, OPS-005 in 
 which cannot carry comments, OPS-006, PWA-010) or gaps whose fix lands in another segment's files
 (DATA-007, MEDIA-013). Specs with a citing test: BOOT-005, DATA-006, MEDIA-001, -002, -005, -007,
 -008, -009, PWA-001, PWA-005, PWA-007 (13 citations across 9 test files). No reverse orphans.
+PLATFORM-CONFIG-008 (AI variable names) is newer than that audit: it is cited in `config.ts` and,
+with CONFIG-003 and CONFIG-004, by `tests/unit/config.test.ts`.
 
 ## Key Findings
 

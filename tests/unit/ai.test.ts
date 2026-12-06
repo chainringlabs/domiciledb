@@ -109,12 +109,13 @@ describe("config.ai gating (opt-in)", () => {
 
 	it("is disabled when no API key is set, enabled when present", async () => {
 		vi.resetModules();
+		vi.stubEnv("LLM_API_KEY", "");
 		vi.stubEnv("OPENROUTER_API_KEY", "");
 		const { config: disabled } = await import("@/lib/config");
 		expect(disabled.ai.enabled).toBe(false);
 
 		vi.resetModules();
-		vi.stubEnv("OPENROUTER_API_KEY", "sk-test-123");
+		vi.stubEnv("LLM_API_KEY", "sk-test-123");
 		const { config: enabled } = await import("@/lib/config");
 		expect(enabled.ai.enabled).toBe(true);
 	});
@@ -131,7 +132,7 @@ const fetchMock = vi.fn(async () => {
 
 async function loadRunTask(maxCallsPerHour?: number) {
 	vi.resetModules();
-	vi.stubEnv("OPENROUTER_API_KEY", "sk-test-key");
+	vi.stubEnv("LLM_API_KEY", "sk-test-key");
 	vi.stubEnv("AI_FAKE", "0");
 	if (maxCallsPerHour !== undefined) {
 		vi.stubEnv("AI_MAX_CALLS_PER_HOUR", String(maxCallsPerHour));
