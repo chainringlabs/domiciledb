@@ -30,7 +30,7 @@ RUN mkdir -p /data && chown 65532:65532 /data
 # (Debian 13) image that chainringlabs/base-images publishes under `aged`:
 # gcr.io gives Renovate no release date to wait on. The Node major is part of
 # the image name, so a major bump needs that image added to base-images first.
-FROM ghcr.io/chainringlabs/base/nodejs26-debian13:aged@sha256:f85ef9442fcc1358b379e2dd37e1514e08f02cf3df92bb3f87be946c05507b0b AS runner
+FROM ghcr.io/chainringlabs/base/nodejs26-debian13:aged@sha256:a307edfda334371b461bf80568737212ebe54ce19db8d52a258b97b89d9350ed AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production \
