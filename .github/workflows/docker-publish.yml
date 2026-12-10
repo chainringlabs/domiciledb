@@ -29,6 +29,7 @@ jobs:
     name: Boot smoke
     needs: supply-chain
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: read
     steps:
