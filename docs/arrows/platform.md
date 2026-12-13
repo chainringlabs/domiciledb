@@ -52,7 +52,7 @@ test.
 - src/types/css.d.ts
 - Dockerfile, .dockerignore, next.config.ts, tsconfig.json, biome.jsonc, postcss.config.mjs,
   package.json, renovate.json, osv-scanner.toml, env.example,
-  .github/workflows/ci.yml, codex-review.yml, docker-publish.yml, ghcr-retention.yml (the scan is the shared workflow in `chainringlabs/ci`, called from the first two)
+  .github/workflows/ci.yml, docker-publish.yml, ghcr-retention.yml, codex-review.yml (the scan is the shared workflow in `chainringlabs/ci`, called from the first two)
 
 ## Architecture
 
