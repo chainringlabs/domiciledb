@@ -233,6 +233,18 @@ published image is therefore a second build of the commit the smoke booted, from
 and digest-pinned base images, not the smoked image itself. The signature names the shared workflow as signer and this repository as source. `ghcr-retention.yml` keeps `latest` plus five
 tagged versions.
 
+`codex-review.yml` calls the organization's shared Codex review workflow (`chainringlabs/ci`, pinned
+by commit) when a pull request is opened, reopened, marked ready or pushed to. It gives each pull
+request a second opinion from a model of a different vendor than the agent that writes most of the
+code, posted as one comment that later runs edit. It is advisory: its checks (`review / Review` and
+`review / Comment`) are not required, and a failed or mistaken review blocks nothing. The shared
+workflow treats the pull request as untrusted text. Its `Review` job can only read the repository
+and runs OpenAI's Codex action with no network, sending its requests to OpenRouter under the
+organization's `OPENROUTER_API_KEY` secret, which the caller passes by name. Its `Comment` job, the
+only one whose token can write to the pull request, runs no code from it. Draft pull requests,
+bot-authored ones and ones from forks are skipped, and a new commit cancels the review of the one
+before it.
+
 The builder image, the distroless runtime image, and the CI `node-version` pins must all name the
 same Node major. The `@types/node` major may lag that major but never exceed it, since newer types
 would let code reference APIs the deployed runtime lacks. A unit test
@@ -310,6 +322,7 @@ proxy) is the security boundary. Secrets are env-only and never reach the client
 | Color scheme                  | Light only (`color-scheme: light`)                                                                                       | Full dark palette                                                                                                                     | The capture-first UI is used in the field in daylight; a dark palette across every component is cost without a stated need. Declaring light only keeps native controls consistent with the page.                                                                                                                                                                                                                                                                                                                                          |
 | Server Action body limit      | Fixed 50 MB in `next.config.ts`, documented                                                                              | Derive from `UPLOAD_MAX_FILE_MB × UPLOAD_MAX_FILES_PER_REQUEST`; make it an env knob                                                  | The framework cap bounds memory per request regardless of operator settings; the upload knobs bound what is kept. Capture reports dropped photos (CAPTURE-FLOW-012) so the owner sees the effect without another knob.                                                                                                                                                                                                                                                                                                                    |
 | Camera access                 | Native file/camera picker everywhere; no `getUserMedia` viewfinder                                                       | HTTPS-only live viewfinder                                                                                                            | The picker works over plain HTTP, needs no permission prompt, and hands off to the phone's own camera app; nothing in the claim workflow needs a custom viewfinder.                                                                                                                                                                                                                                                                                                                                                                       |
+| Standing of the AI review     | An advisory comment; its checks are not required                                                                         | A required check; a review that requests changes                                                                                      | Its accuracy on this codebase is unmeasured. As a gate, a model's mistake or a provider outage would block merges, Renovate's auto-merge among them.                                                                                                                                                                                                                                                                                                                                                                                      |
 
 ## Open Questions & Future Decisions
 

@@ -52,7 +52,7 @@ test.
 - src/types/css.d.ts
 - Dockerfile, .dockerignore, next.config.ts, tsconfig.json, biome.jsonc, postcss.config.mjs,
   package.json, renovate.json, osv-scanner.toml, env.example,
-  .github/workflows/ci.yml, docker-publish.yml, ghcr-retention.yml (the scan is the shared workflow in `chainringlabs/ci`, called from the first two)
+  .github/workflows/ci.yml, docker-publish.yml, ghcr-retention.yml, codex-review.yml (the scan is the shared workflow in `chainringlabs/ci`, called from the first two)
 
 ## Architecture
 
@@ -86,9 +86,9 @@ non-root, signed container built by a gated pipeline.
 | Schema conventions      | PLATFORM-DATA-001 to 007              | 7           | 0        | 0    |
 | Media store and serving | PLATFORM-MEDIA-001 to 013             | 11          | 0        | 2    |
 | Shell and PWA           | PLATFORM-PWA-001 to 010 (009 deleted) | 8           | 0        | 1    |
-| Container and CI        | PLATFORM-OPS-001 to 012               | 11          | 0        | 1    |
+| Container and CI        | PLATFORM-OPS-001 to 014               | 13          | 0        | 1    |
 
-**Summary:** 51 of 55 active specs implemented; 4 gaps (PLATFORM-MEDIA-012 original extension
+**Summary:** 53 of 57 active specs implemented; 4 gaps (PLATFORM-MEDIA-012 original extension
 from sniffed type, PLATFORM-MEDIA-013 one shared media-root guard, PLATFORM-PWA-008 safe-area
 header, PLATFORM-OPS-007 pinned CI inputs); 0 deferred. Fail-closed id parsing is now uniform
 across every action (PLATFORM-DATA-007, built with enrich's hardening change).
