@@ -281,6 +281,7 @@ behind every floor is recorded here, and a floor whose dependents have caught up
 | `nanoid`                  | `^6.0.1`  | GHSA-2v37-7h3g-55p8 lineage; postcss's copy, floored on the line postcss now requires `[inferred]`     |
 | `glob`                    | `^14.0.2` | GHSA-3g3m-2fjr-6pw4 (abort-signal bypass); `@serwist/next` and `@serwist/build` pin 13.0.6             |
 | `minimatch`               | `^11.0.1` | GHSA-g3hv-75wg-m249 (pattern amplification); glob 13 and `readdir-glob` allow only 10.x                |
+| `semver`                  | `^7.8.6`  | GHSA-rfgr-cjwv-66j6 (ReDoS in range parsing); `@serwist/next` pins 7.8.5                               |
 | `postcss`, `sharp`, `zod` | `$name`   | transitive copies follow the direct dependency, which carries its own floor (zod: GHSA-mrhx-c7xc-m3w5) |
 
 Renovate reads each `overrides` entry as a dependency. Its default for an in-range release is a
