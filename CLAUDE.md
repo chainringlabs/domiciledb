@@ -107,7 +107,7 @@ grounds the insurance model (Coverage B – Personal Property = $456,750).
   which surfaces as `EUSAGE ... does not satisfy` in CI rather than as anything
   that looks lock-related. When it happens, find the package contributing the
   unused optional peer and drop it; prefer that over adding another pin.
-- Run npm through the real binary (`$(nvm which current)`/`~/.nvm/.../bin/npm`),
+- Run npm through the real binary (`$(mise which npm)`),
   not the `socket npm` shell alias. The alias 429s under load, and it puts Node's
   permission model in front of spawned workers, which makes `npm run build` die
   with a bogus `ERR_MISSING_OPTION: --permission is required` from the Next.js
