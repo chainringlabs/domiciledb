@@ -26,7 +26,7 @@ jobs:
     if: ${{ github.event_name != 'schedule' }}
     permissions:
       contents: read
-    uses: chainringlabs/ci/.github/workflows/workflow-lint.yml@561ed5a43b051054886b1a1c4ddff89481d2ac81 # v2.4.2
+    uses: chainringlabs/ci/.github/workflows/workflow-lint.yml@d11b9f4ead4cae049011bb2b73f0668a68164503 # v2.5.0
 
   app:
     name: App (Next.js / TypeScript)
@@ -40,7 +40,7 @@ jobs:
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 26
+          node-version-file: mise.toml
           cache: npm
 
       - name: Install dependencies
@@ -86,7 +86,7 @@ jobs:
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 26
+          node-version-file: mise.toml
           cache: npm
 
       - name: Install dependencies
@@ -133,9 +133,7 @@ jobs:
     name: Supply chain
     permissions:
       contents: read
-    uses: chainringlabs/ci/.github/workflows/supply-chain.yml@561ed5a43b051054886b1a1c4ddff89481d2ac81 # v2.4.2
-    with:
-      node-version: "26"
+    uses: chainringlabs/ci/.github/workflows/supply-chain.yml@d11b9f4ead4cae049011bb2b73f0668a68164503 # v2.5.0
     # By name: `inherit` would hand the called workflow every secret this
     # repository can see.
     secrets:

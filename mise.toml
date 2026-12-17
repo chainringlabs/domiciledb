@@ -1,0 +1,9 @@
+# @spec PLATFORM-OPS-010
+# The Node version for local shells (mise) and for CI (actions/setup-node reads this
+# file). Exact versions only; Renovate updates them. The major must match both Node
+# images in the Dockerfile; tests/unit/node-lockstep.test.ts checks it.
+[tools]
+node = "26.15.0"
+
+[settings]
+lockfile = true

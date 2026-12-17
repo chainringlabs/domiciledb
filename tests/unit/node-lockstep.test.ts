@@ -13,8 +13,10 @@ import { describe, expect, it } from "vitest";
 type NodePins = {
 	builder: number | null;
 	runtime: number | null;
-	/** workflow file → every `node-version:` major found in it */
-	workflows: Record<string, number[]>;
+	/** the version in `mise.toml`, which CI and local shells use */
+	mise: number | null;
+	/** workflow file → every Node version it names itself, instead of reading the pin */
+	workflows: Record<string, string[]>;
 	typesNode: number | null;
 };
 
@@ -23,10 +25,6 @@ const WORKFLOW_DIR = path.join(".github", "workflows");
 function firstMajor(text: string, re: RegExp): number | null {
 	const m = re.exec(text);
 	return m ? Number(m[1]) : null;
-}
-
-function allMajors(text: string, re: RegExp): number[] {
-	return [...text.matchAll(re)].map((m) => Number(m[1]));
 }
 
 export function readNodePins(root: string): NodePins {
@@ -39,11 +37,15 @@ export function readNodePins(root: string): NodePins {
 	};
 	const typesSpec =
 		pkg.devDependencies?.["@types/node"] ?? pkg.dependencies?.["@types/node"];
-	const workflows: Record<string, number[]> = {};
+	const mise = fs.readFileSync(path.join(root, "mise.toml"), "utf8");
+	const workflows: Record<string, string[]> = {};
 	for (const file of fs.readdirSync(path.join(root, WORKFLOW_DIR))) {
 		if (!/\.ya?ml$/.test(file)) continue;
 		const text = fs.readFileSync(path.join(root, WORKFLOW_DIR, file), "utf8");
-		workflows[file] = allMajors(text, /node-version:\s*["']?(\d+)/g);
+		workflows[file] = Array.from(
+			text.matchAll(/node-version:\s*(.+)/g),
+			(m) => m[1] ?? "",
+		);
 	}
 	return {
 		builder: firstMajor(dockerfile, /^FROM node:(\d+)[-@.\s]/m),
@@ -51,6 +53,7 @@ export function readNodePins(root: string): NodePins {
 			dockerfile,
 			/^FROM ghcr\.io\/chainringlabs\/base\/nodejs(\d+)-debian\d+:aged@/m,
 		),
+		mise: firstMajor(mise, /^node\s*=\s*"(\d+)\.\d+\.\d+"/m),
 		workflows,
 		typesNode: typesSpec ? firstMajor(typesSpec, /^\D*(\d+)/) : null,
 	};
@@ -66,6 +69,15 @@ export function lockstepProblems(pins: NodePins): string[] {
 			"Dockerfile: no `base/nodejs<major>-debian<n>:aged` runtime stage found",
 		);
 	}
+	if (pins.mise === null)
+		problems.push('mise.toml: no exact `node = "x.y.z"` pin found');
+	for (const [file, versions] of Object.entries(pins.workflows)) {
+		for (const version of versions) {
+			problems.push(
+				`${file}: names Node ${version} itself; read mise.toml instead`,
+			);
+		}
+	}
 	const expected = pins.builder;
 	if (expected === null) return problems;
 	if (pins.runtime !== null && pins.runtime !== expected) {
@@ -73,14 +85,10 @@ export function lockstepProblems(pins: NodePins): string[] {
 			`Dockerfile: runtime is Node ${pins.runtime}, builder is Node ${expected}`,
 		);
 	}
-	for (const [file, majors] of Object.entries(pins.workflows)) {
-		for (const major of majors) {
-			if (major !== expected) {
-				problems.push(
-					`${file}: node-version ${major}, builder is Node ${expected}`,
-				);
-			}
-		}
+	if (pins.mise !== null && pins.mise !== expected) {
+		problems.push(
+			`mise.toml: pins Node ${pins.mise}, builder is Node ${expected}`,
+		);
 	}
 	if (pins.typesNode === null) {
 		problems.push("package.json: no @types/node dependency found");
@@ -95,7 +103,8 @@ export function lockstepProblems(pins: NodePins): string[] {
 const inLockstep: NodePins = {
 	builder: 26,
 	runtime: 26,
-	workflows: { "ci.yml": [26, 26], "supply-chain.yml": [26] },
+	mise: 26,
+	workflows: { "ci.yml": [], "docker-publish.yml": [] },
 	typesNode: 26,
 };
 
@@ -113,13 +122,20 @@ describe("Node major lockstep", () => {
 	});
 
 	// @spec PLATFORM-OPS-010
-	it("fails and names the file when a workflow pin disagrees", () => {
+	it("fails when the mise.toml pin disagrees with the images", () => {
+		expect(lockstepProblems({ ...inLockstep, mise: 24 })).toEqual([
+			"mise.toml: pins Node 24, builder is Node 26",
+		]);
+	});
+
+	// @spec PLATFORM-OPS-010
+	it("fails and names the file when a workflow names its own version", () => {
 		const problems = lockstepProblems({
 			...inLockstep,
-			workflows: { ...inLockstep.workflows, "supply-chain.yml": [24] },
+			workflows: { ...inLockstep.workflows, "ci.yml": ["26"] },
 		});
 		expect(problems).toEqual([
-			"supply-chain.yml: node-version 24, builder is Node 26",
+			"ci.yml: names Node 26 itself; read mise.toml instead",
 		]);
 	});
 
@@ -135,6 +151,7 @@ describe("Node major lockstep", () => {
 	it("fails closed when a pin cannot be parsed", () => {
 		expect(lockstepProblems({ ...inLockstep, builder: null })).not.toEqual([]);
 		expect(lockstepProblems({ ...inLockstep, runtime: null })).not.toEqual([]);
+		expect(lockstepProblems({ ...inLockstep, mise: null })).not.toEqual([]);
 		expect(lockstepProblems({ ...inLockstep, typesNode: null })).not.toEqual(
 			[],
 		);
