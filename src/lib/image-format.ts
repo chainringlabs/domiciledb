@@ -8,15 +8,7 @@
  */
 
 export type DetectedType =
-	| "jpeg"
-	| "png"
-	| "webp"
-	| "heic"
-	| "gif"
-	| "tiff"
-	| "bmp"
-	| "svg"
-	| "pdf";
+	"jpeg" | "png" | "webp" | "heic" | "gif" | "tiff" | "bmp" | "svg" | "pdf";
 
 const ALLOWED_IMAGE = new Set<DetectedType>(["jpeg", "png", "webp", "heic"]);
 
