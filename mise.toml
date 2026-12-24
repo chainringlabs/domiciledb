@@ -3,7 +3,7 @@
 # file). Exact versions only; Renovate updates them. The major must match both Node
 # images in the Dockerfile; tests/unit/node-lockstep.test.ts checks it.
 [tools]
-node = "26.15.0"
+node = "26.15.1"
 
 [settings]
 lockfile = true
